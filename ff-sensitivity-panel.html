@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DhirenffSensi</title>
+<meta name="claude:search" content="A Free Fire sensitivity panel with sliders for General, Red Dot, scopes and Free Look. It includes 140/160 presets, save and load per user, and a device-based sensitivity calculator. Looks like a mobile gaming settings tool with light and dark themes.">
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--text:#14161c;--mut:#5d6472;--line:#dfe2ea;--acc:#e8321e;--acc2:#ff8a3d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f14;--card:#171a22;--text:#eef0f5;--mut:#9aa1b0;--line:#272b36;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d0f14;--card:#171a22;--text:#eef0f5;--mut:#9aa1b0;--line:#272b36;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;margin:0}
+h2{font-size:1rem;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.logo{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-radius:10px;padding:6px 10px;font-weight:800;letter-spacing:.5px}
+label{display:block;font-size:.85rem;color:var(--mut);margin:10px 0 4px}
+input[type=text],input[type=password],select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:1rem}
+button{border:0;border-radius:10px;padding:12px 16px;font-size:.95rem;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2))}
+button.alt{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row>button{flex:1;min-width:120px}
+.sl{margin:14px 0}
+.sl .top{display:flex;justify-content:space-between;font-size:.9rem}
+.sl b{color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.msg{font-size:.85rem;margin-top:10px;color:var(--mut);min-height:1.2em}
+.err{color:var(--acc)}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+.tabs button{flex:1;white-space:nowrap}
+.hide{display:none}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.res div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.85rem}
+.res b{display:block;font-size:1.2rem;color:var(--acc)}
+.small{font-size:.78rem;color:var(--mut);line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><h1><span class="logo">DF</span> DhirenffSensi</h1><button class="alt" id="themeBtn" type="button">Theme</button></div>
+
+  <!-- Login -->
+  <div id="auth" class="card">
+    <h2 id="authTitle">Login</h2>
+    <label for="u">Username</label><input type="text" id="u" autocomplete="username">
+    <label for="p">Password</label><input type="password" id="p" autocomplete="current-password">
+    <div class="row"><button id="authBtn" type="button">Login</button><button class="alt" id="swapBtn" type="button">Naya account banaune</button></div>
+    <div class="msg" id="authMsg"></div>
+    <div class="small">Account yo device ko browser ma matra save huncha. Kunai server ma jaadaina.</div>
+  </div>
+
+  <!-- App -->
+  <div id="app" class="hide">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+      <div>Swagat chha, <b id="who"></b></div><button class="alt" id="logout" type="button">Logout</button>
+    </div>
+
+    <div class="tabs">
+      <button type="button" data-t="sens">Sensitivity</button>
+      <button type="button" class="alt" data-t="calc">Calculator</button>
+    </div>
+
+    <div id="tab-sens">
+      <div class="card">
+        <h2>Sensitivity sliders (0–200)</h2>
+        <div class="row"><button type="button" class="alt" id="p140">Preset 140</button><button type="button" class="alt" id="p160">Preset 160</button></div>
+        <div id="sliders"></div>
+        <div class="row">
+          <button type="button" id="save">Save</button>
+          <button type="button" class="alt" id="load">Load</button>
+          <button type="button" class="alt" id="copy">Copy</button>
+          <button type="button" class="alt" id="reset">Reset</button>
+        </div>
+        <div class="msg" id="msg"></div>
+      </div>
+    </div>
+
+    <div id="tab-calc" class="hide">
+      <div class="card">
+        <h2>Device anusar suggestion</h2>
+        <label for="dev">Device type</label>
+        <select id="dev"><option value="low">Low-end phone</option><option value="mid" selected>Mid-range phone</option><option value="high">High-end phone</option><option value="tab">Tablet</option></select>
+        <label for="size">Screen size (inch)</label>
+        <input type="text" id="size" inputmode="decimal" value="6.5">
+        <label for="style">Play style</label>
+        <select id="style"><option value="rush">Rusher (close fight)</option><option value="bal" selected>Balanced</option><option value="snip">Sniper (long range)</option></select>
+        <div class="row"><button type="button" id="calc">Suggest garnu</button><button type="button" class="alt" id="apply">Sliders ma lagaune</button></div>
+        <div class="res" id="res"></div>
+        <div class="small" style="margin-top:10px">Yo starting point matra ho. Training mode ma test garera 3–5 points up/down milaunus.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var FIELDS=[["general","General"],["reddot","Red Dot"],["x2","2x Scope"],["x4","4x Scope"],["awm","AWM Scope"],["free","Free Look"]];
+  var DEF={general:140,reddot:130,x2:120,x4:110,awm:80,free:100};
+  var cur=Object.assign({},DEF), sug=null, user=null;
+  var $=function(id){return document.getElementById(id)};
+
+  function ls(op,k,v){try{return op==="g"?localStorage.getItem(k):(op==="s"?localStorage.setItem(k,v):localStorage.removeItem(k))}catch(e){return null}}
+  function say(el,t,err){el.textContent=t;el.className="msg"+(err?" err":"")}
+
+  // theme
+  var th=ls("g","ff_theme");if(th)document.documentElement.setAttribute("data-theme",th);
+  $("themeBtn").onclick=function(){
+    var d=document.documentElement,dark=d.getAttribute("data-theme")==="dark"||(!d.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme:dark)").matches);
+    var n=dark?"light":"dark";d.setAttribute("data-theme",n);ls("s","ff_theme",n);
+  };
+
+  // auth
+  var mode="login";
+  function hash(s){
+    if(window.crypto&&crypto.subtle){
+      return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")});
+    }
+    return Promise.resolve(btoa(unescape(encodeURIComponent(s))));
+  }
+  function users(){try{return JSON.parse(ls("g","ff_users")||"{}")}catch(e){return {}}}
+  $("swapBtn").onclick=function(){
+    mode=mode==="login"?"reg":"login";
+    $("authTitle").textContent=mode==="login"?"Login":"Register";
+    $("authBtn").textContent=mode==="login"?"Login":"Register";
+    $("swapBtn").textContent=mode==="login"?"Naya account banaune":"Login ma farkine";
+    say($("authMsg"),"");
+  };
+  $("authBtn").onclick=function(){
+    var n=$("u").value.trim().toLowerCase(),p=$("p").value;
+    if(n.length<3||p.length<4){say($("authMsg"),"Username 3+ ra password 4+ akshar hunuparchha.",1);return}
+    hash(p).then(function(h){
+      var all=users();
+      if(mode==="reg"){
+        if(all[n]){say($("authMsg"),"Yo username pahile nai chha.",1);return}
+        all[n]=h;ls("s","ff_users",JSON.stringify(all));enter(n);
+      }else{
+        if(all[n]!==h){say($("authMsg"),"Username ya password milena.",1);return}
+        enter(n);
+      }
+    });
+  };
+  function enter(n){
+    user=n;ls("s","ff_session",n);
+    $("auth").classList.add("hide");$("app").classList.remove("hide");
+    $("who").textContent=n;loadSettings(true);render();
+  }
+  $("logout").onclick=function(){ls("r","ff_session");location.hash="";user=null;$("app").classList.add("hide");$("auth").classList.remove("hide");$("p").value=""};
+
+  // sliders
+  function render(){
+    var h="";
+    FIELDS.forEach(function(f){
+      h+='<div class="sl"><div class="top"><span>'+f[1]+'</span><b id="v_'+f[0]+'">'+cur[f[0]]+'</b></div><input type="range" min="0" max="200" value="'+cur[f[0]]+'" data-k="'+f[0]+'" aria-label="'+f[1]+'"></div>';
+    });
+    $("sliders").innerHTML=h;
+    Array.prototype.forEach.call($("sliders").querySelectorAll("input"),function(el){
+      el.oninput=function(){cur[el.dataset.k]=+el.value;$("v_"+el.dataset.k).textContent=el.value};
+    });
+  }
+  function key(){return "ff_set_"+user}
+  function loadSettings(quiet){
+    var raw=ls("g",key());
+    if(raw){try{cur=Object.assign({},DEF,JSON.parse(raw));if(!quiet)say($("msg"),"Load bhayo.")}catch(e){}}
+    else if(!quiet)say($("msg"),"Save gareko settings chhaina.",1);
+    render();
+  }
+  $("save").onclick=function(){ls("s",key(),JSON.stringify(cur));say($("msg"),"Save bhayo.")};
+  $("load").onclick=function(){loadSettings(false)};
+  function preset(g){
+    var r=cur.general>0?g/cur.general:1;
+    FIELDS.forEach(function(f){cur[f[0]]=Math.max(0,Math.min(200,Math.round(cur[f[0]]*r)))});
+    cur.general=g;render();say($("msg"),"Preset "+g+" lagayo. Save garna na birsinus.");
+  }
+  $("p140").onclick=function(){preset(140)};
+  $("p160").onclick=function(){preset(160)};
+  $("reset").onclick=function(){cur=Object.assign({},DEF);render();say($("msg"),"Default ma farkiyo.")};
+  $("copy").onclick=function(){
+    var t=FIELDS.map(function(f){return f[1]+": "+cur[f[0]]}).join("\n");
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){say($("msg"),"Copy bhayo.")},function(){say($("msg"),t)})}
+    else say($("msg"),t.replace(/\n/g," | "));
+  };
+
+  // tabs
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(b){
+    b.onclick=function(){
+      Array.prototype.forEach.call(document.querySelectorAll(".tabs button"),function(x){x.classList.toggle("alt",x!==b)});
+      $("tab-sens").classList.toggle("hide",b.dataset.t!=="sens");
+      $("tab-calc").classList.toggle("hide",b.dataset.t!=="calc");
+    };
+  });
+
+  // calculator
+  function clamp(n){return Math.max(0,Math.min(200,Math.round(n*2)))}
+  $("calc").onclick=function(){
+    var d=$("dev").value,s=$("style").value,sz=parseFloat($("size").value)||6.5;
+    var base={low:78,mid:70,high:62,tab:52}[d];
+    base-=(sz-6.5)*3;
+    var st={rush:{g:8,s:6},bal:{g:0,s:0},snip:{g:-8,s:-6}}[s];
+    sug={
+      general:clamp(base+st.g),reddot:clamp(base-5+st.g),x2:clamp(base-10+st.s),
+      x4:clamp(base-15+st.s),awm:clamp(base-30+st.s),free:clamp(base-18)
+    };
+    $("res").innerHTML=FIELDS.map(function(f){return "<div>"+f[1]+"<b>"+sug[f[0]]+"</b></div>"}).join("");
+  };
+  $("apply").onclick=function(){
+    if(!sug){$("calc").click()}
+    cur=Object.assign({},sug);render();
+    document.querySelector('.tabs button[data-t="sens"]').click();
+    say($("msg"),"Suggestion lagayo. Save garna na birsinus.");
+  };
+
+  var s=ls("g","ff_session");if(s&&users()[s])enter(s);
+})();
+</script>
+</body>
+</html>
